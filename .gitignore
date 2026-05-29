@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+instance/
+blog.db
+*.db
+*.sqlite
+.idea/
+.vscode/
+.env
+.DS_Store
+static/uploads/*
+!static/uploads/.gitkeep

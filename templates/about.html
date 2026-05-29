@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="page-title">{{ page.title }}</h2>
+        <p class="about-text mb-0">{{ page.content }}</p>
+    </div>
+</div>
+{% endblock %}

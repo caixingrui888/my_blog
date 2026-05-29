@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if search_q %}搜索：{{ search_q }}
+{% elif category_name %}分类：{{ category_name }}
+{% elif tag_name %}标签：{{ tag_name }}
+{% else %}首页{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="page-title">
+            {% if search_q %}
+                搜索结果：{{ search_q }}
+            {% elif category_name %}
+                分类：{{ category_name }}
+            {% elif tag_name %}
+                标签：{{ tag_name }}
+            {% else %}
+                最新文章
+            {% endif %}
+        </h2>
+    </div>
+    <div class="col-md-4">
+        <form class="search-box ms-md-auto" action="{{ url_for('search') }}" method="get">
+            <div class="input-group">
+                <input type="text" class="form-control" name="q" placeholder="搜索文章..."
+                       value="{{ search_q or '' }}">
+                <button class="btn btn-primary" type="submit">搜索</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if search_q and pagination.total == 0 %}
+<div class="alert alert-secondary">没有找到与「{{ search_q }}」相关的文章。</div>
+{% elif category_name and pagination.total == 0 %}
+<div class="alert alert-secondary">该分类下还没有文章。</div>
+{% elif tag_name and pagination.total == 0 %}
+<div class="alert alert-secondary">该标签下还没有文章。</div>
+{% endif %}
+
+{% for post in pagination.items %}
+<div class="card post-card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">
+            <a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a>
+        </h5>
+        <p class="card-text text-muted">
+            {{ strip_html(post.body)[:120] }}{% if strip_html(post.body)|length > 120 %}...{% endif %}
+        </p>
+        {% if post.tags %}
+        <p class="mb-2">
+            {% for tag in parse_tags(post.tags) %}
+            <a href="{{ url_for('tag_posts', tag_name=tag) }}" class="badge bg-secondary text-decoration-none me-1">{{ tag }}</a>
+            {% endfor %}
+        </p>
+        {% endif %}
+        <p class="post-meta mb-0">
+            作者：{{ post.author.username }} |
+            时间：{{ post.timestamp.strftime('%Y-%m-%d %H:%M') }} |
+            分类：<a href="{{ url_for('category_posts', category_name=post.category) }}">{{ post.category }}</a>
+        </p>
+    </div>
+</div>
+{% else %}
+    {% if not search_q and not category_name and not tag_name %}
+    <div class="alert alert-light">还没有文章，登录后可以发布第一篇。</div>
+    {% endif %}
+{% endfor %}
+
+{% if pagination.pages > 1 %}
+<nav aria-label="分页">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            {% if search_q %}
+            <a class="page-link" href="{{ url_for('search', q=search_q, page=pagination.prev_num) }}">上一页</a>
+            {% elif category_name %}
+            <a class="page-link" href="{{ url_for('category_posts', category_name=category_name, page=pagination.prev_num) }}">上一页</a>
+            {% elif tag_name %}
+            <a class="page-link" href="{{ url_for('tag_posts', tag_name=tag_name, page=pagination.prev_num) }}">上一页</a>
+            {% else %}
+            <a class="page-link" href="{{ url_for('index', page=pagination.prev_num) }}">上一页</a>
+            {% endif %}
+        </li>
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                {% if search_q %}
+                <a class="page-link" href="{{ url_for('search', q=search_q, page=p) }}">{{ p }}</a>
+                {% elif category_name %}
+                <a class="page-link" href="{{ url_for('category_posts', category_name=category_name, page=p) }}">{{ p }}</a>
+                {% elif tag_name %}
+                <a class="page-link" href="{{ url_for('tag_posts', tag_name=tag_name, page=p) }}">{{ p }}</a>
+                {% else %}
+                <a class="page-link" href="{{ url_for('index', page=p) }}">{{ p }}</a>
+                {% endif %}
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            {% if search_q %}
+            <a class="page-link" href="{{ url_for('search', q=search_q, page=pagination.next_num) }}">下一页</a>
+            {% elif category_name %}
+            <a class="page-link" href="{{ url_for('category_posts', category_name=category_name, page=pagination.next_num) }}">下一页</a>
+            {% elif tag_name %}
+            <a class="page-link" href="{{ url_for('tag_posts', tag_name=tag_name, page=pagination.next_num) }}">下一页</a>
+            {% else %}
+            <a class="page-link" href="{{ url_for('index', page=pagination.next_num) }}">下一页</a>
+            {% endif %}
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

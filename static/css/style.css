@@ -1,0 +1,58 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.post-card {
+    margin-bottom: 1rem;
+}
+
+.post-card .card-title a {
+    text-decoration: none;
+    color: #212529;
+}
+
+.post-card .card-title a:hover {
+    color: #0d6efd;
+}
+
+.post-meta {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.post-content {
+    line-height: 1.8;
+    word-break: break-word;
+}
+
+.post-content img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 10px auto;
+}
+
+.page-title {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #0d6efd;
+}
+
+.search-box {
+    max-width: 400px;
+}
+
+.about-text {
+    line-height: 1.8;
+}
+
+.footer-text {
+    text-align: center;
+    color: #adb5bd;
+    margin-top: 2rem;
+    padding: 1rem 0;
+}
